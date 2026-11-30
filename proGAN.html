@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4 Soucasne GANy + Reference Showcase - HTML</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: #111622;
+      --card: #161d2c;
+      --border: #263147;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    main {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    h1 { font-size: 1.05rem; margin: 0; }
+    h2 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--ok);
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .chk-row input { width: auto; }
+    input[type="range"], input[type="file"] {
+      width: 100%;
+      background: #0e131e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+    button {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #1e293b; border: 1px solid var(--border); }
+    button.green { background: var(--accent-2); color: #042014; }
+    button.active { background: var(--ok); color: #052e16; }
+    .row { display: flex; gap: 8px; }
+    .top-showcase {
+      width: 100%;
+      max-width: 620px;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .ref-box { text-align: center; }
+    .ref-title { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .ref-box canvas {
+      width: 100%;
+      max-width: 168px;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: #05070b;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto;
+    }
+    .ref-meta { display: flex; flex-direction: column; gap: 8px; }
+    .ref-note { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .four-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(190px, 290px));
+      gap: 14px;
+      width: 100%;
+      max-width: 620px;
+    }
+    .gan-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .gan-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .gan-head strong { color: var(--text); }
+    .gan-card canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: #05070b;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .gan-foot {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    #log {
+      width: 100%;
+      max-width: 620px;
+      height: 115px;
+      overflow-y: auto;
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    @media (max-width: 960px) {
+      body { grid-template-columns: 1fr; }
+      .top-showcase { grid-template-columns: 1fr; }
+      .four-grid { grid-template-columns: 1fr; max-width: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>4 Soucasne GANy + Ref</h1>
+      <div style="margin-top:6px;">
+        <span class="badge">16 - 32 - 64 - 128 + Reference</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Data (max 500 exemplaru)</h2>
+      <label for="folderInput">Vyber slozku s obrazky</label>
+      <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*" />
+
+      <label for="filesInput" style="margin-top:8px;">Nebo vyber vice obrazku</label>
+      <input type="file" id="filesInput" multiple accept="image/*" />
+
+      <div style="margin-top:8px;">
+        <button id="synthBtn" class="secondary">Vygenerovat 500 exemplaru</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Soucasny beh vsech 4 modelu</h2>
+      <label for="lrRange">Learning Rate: <span id="lrLabel">0.0300</span></label>
+      <input type="range" id="lrRange" min="0.005" max="0.08" step="0.005" value="0.03" />
+
+      <label for="tempRange" style="margin-top:8px;">Rozptyl latentniho z: <span id="tempLabel">0.90</span></label>
+      <input type="range" id="tempRange" min="0.2" max="1.6" step="0.05" value="0.9" />
+
+      <label class="chk-row">
+        <input type="checkbox" id="autoSampleChk" checked />
+        <span>Automaticky menit sampl i referenci</span>
+      </label>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="stepAllBtn" class="secondary">Krok vsech 4</button>
+        <button id="runAllBtn" class="green">Spustit vsechny 4</button>
+      </div>
+      <div style="margin-top:8px;">
+        <button id="resetAllBtn" class="secondary">Resetovat vsechny 4</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Export 128x128</h2>
+      <button id="dl128Btn" class="secondary">Stahnout 128x128 PNG</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top-showcase">
+      <div class="ref-box">
+        <div class="ref-title" id="refTitle">Reference (#0 / 500)</div>
+        <canvas id="refCanvas" width="128" height="128"></canvas>
+      </div>
+      <div class="ref-meta">
+        <div class="ref-note" id="refNote">
+          Nahodne vybrany referencni obrazek ze sady exemplaru pro vizualni srovnani se 4 soubeznymi modely (16x16, 32x32, 64x64 a 128x128).
+        </div>
+        <div class="row">
+          <button id="pickRefBtn" class="secondary">Nahodna reference</button>
+          <button id="refreshSamplesBtn" class="secondary">Nove samly vsech 4</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="four-grid">
+      <div class="gan-card">
+        <div class="gan-head"><strong>GAN #1 - 16x16</strong><span id="loss16">MSE: -</span></div>
+        <canvas id="c16" width="128" height="128"></canvas>
+        <div class="gan-foot" id="info16">Kroku: 0</div>
+      </div>
+
+      <div class="gan-card">
+        <div class="gan-head"><strong>GAN #2 - 32x32</strong><span id="loss32">MSE: -</span></div>
+        <canvas id="c32" width="128" height="128"></canvas>
+        <div class="gan-foot" id="info32">Kroku: 0</div>
+      </div>
+
+      <div class="gan-card">
+        <div class="gan-head"><strong>GAN #3 - 64x64</strong><span id="loss64">MSE: -</span></div>
+        <canvas id="c64" width="128" height="128"></canvas>
+        <div class="gan-foot" id="info64">Kroku: 0</div>
+      </div>
+
+      <div class="gan-card">
+        <div class="gan-head"><strong>GAN #4 - 128x128</strong><span id="loss128">MSE: -</span></div>
+        <canvas id="c128" width="128" height="128"></canvas>
+        <div class="gan-foot" id="info128">Kroku: 0</div>
+      </div>
+    </div>
+
+    <div id="log"></div>
+  </main>
+
+  <script>
+    const FINAL_SIZE = 128;
+    const FULL_DIM = FINAL_SIZE * FINAL_SIZE * 3;
+    const Z_DIM = 20;
+    const H_DIM = 40;
+    const MAX_EXEMPLARS = 500;
+
+    const folderInput = document.getElementById("folderInput");
+    const filesInput = document.getElementById("filesInput");
+    const synthBtn = document.getElementById("synthBtn");
+
+    const lrRange = document.getElementById("lrRange");
+    const lrLabel = document.getElementById("lrLabel");
+    const tempRange = document.getElementById("tempRange");
+    const tempLabel = document.getElementById("tempLabel");
+    const autoSampleChk = document.getElementById("autoSampleChk");
+
+    const pickRefBtn = document.getElementById("pickRefBtn");
+    const refreshSamplesBtn = document.getElementById("refreshSamplesBtn");
+    const refTitle = document.getElementById("refTitle");
+    const refNote = document.getElementById("refNote");
+    const refCanvas = document.getElementById("refCanvas");
+    const refCtx = refCanvas.getContext("2d");
+
+    const stepAllBtn = document.getElementById("stepAllBtn");
+    const runAllBtn = document.getElementById("runAllBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const dl128Btn = document.getElementById("dl128Btn");
+    const logEl = document.getElementById("log");
+
+    const work128 = document.createElement("canvas");
+    work128.width = FINAL_SIZE;
+    work128.height = FINAL_SIZE;
+    const work128Ctx = work128.getContext("2d");
+
+    const smallWork = document.createElement("canvas");
+    const smallWorkCtx = smallWork.getContext("2d");
+
+    let exemplarCount = 0;
+    let currentRefIndex = 0;
+    const exemplars128 = new Float32Array(MAX_EXEMPLARS * FULL_DIM);
+    let runningSimultaneously = false;
+
+    function log(msg) {
+      const t = new Date().toLocaleTimeString("cs-CZ");
+      logEl.innerHTML += "<div>[" + t + "] " + msg + "</div>";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    lrRange.addEventListener("input", () => {
+      lrLabel.textContent = Number(lrRange.value).toFixed(4);
+    });
+    tempRange.addEventListener("input", () => {
+      tempLabel.textContent = Number(tempRange.value).toFixed(2);
+    });
+
+    function makeRng(seedNum) {
+      let s = seedNum >>> 0;
+      return () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hslToSignedRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) { r1 = c; g1 = x; }
+      else if (h < 120) { r1 = x; g1 = c; }
+      else if (h < 180) { g1 = c; b1 = x; }
+      else if (h < 240) { g1 = x; b1 = c; }
+      else if (h < 300) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+      return [
+        (r1 + m) * 2 - 1,
+        (g1 + m) * 2 - 1,
+        (b1 + m) * 2 - 1
+      ];
+    }
+
+    function renderReferenceShowcase(index) {
+      if (exemplarCount <= 0) return;
+      const idx = ((index % exemplarCount) + exemplarCount) % exemplarCount;
+      currentRefIndex = idx;
+
+      const slice = exemplars128.subarray(idx * FULL_DIM, (idx + 1) * FULL_DIM);
+      const img = work128Ctx.createImageData(FINAL_SIZE, FINAL_SIZE);
+      const d = img.data;
+      for (let i = 0, p = 0; i < FULL_DIM; i += 3, p += 4) {
+        d[p] = Math.max(0, Math.min(255, Math.round((slice[i] + 1.0) * 127.5)));
+        d[p + 1] = Math.max(0, Math.min(255, Math.round((slice[i + 1] + 1.0) * 127.5)));
+        d[p + 2] = Math.max(0, Math.min(255, Math.round((slice[i + 2] + 1.0) * 127.5)));
+        d[p + 3] = 255;
+      }
+      refCtx.putImageData(img, 0, 0);
+      refTitle.textContent = "Reference (#" + idx + " / " + exemplarCount + ")";
+      refNote.textContent = "Vybrany referencni exemplar #" + idx + " z " + exemplarCount + " (128x128). Modely se uci z kombinaci napric celou sadou.";
+    }
+
+    function pickRandomReference() {
+      if (exemplarCount <= 0) return;
+      const nextIdx = Math.floor(Math.random() * exemplarCount);
+      renderReferenceShowcase(nextIdx);
+      log("Vybran nahodny referencni obrazek #" + nextIdx + ".");
+    }
+
+    function build500Synthetic128() {
+      const rng = makeRng(44128);
+      exemplarCount = MAX_EXEMPLARS;
+      for (let k = 0; k < exemplarCount; k++) {
+        const baseHue = rng() * 360;
+        const altHue = (baseHue + 65 + rng() * 230) % 360;
+        const cx = 18 + rng() * (FINAL_SIZE - 36);
+        const cy = 18 + rng() * (FINAL_SIZE - 36);
+        const radius = 14 + rng() * 36;
+        const horizon = 32 + Math.floor(rng() * (FINAL_SIZE - 56));
+        const mode = k % 3;
+
+        const cBg = hslToSignedRgb(baseHue, 0.68, 0.28 + rng() * 0.2);
+        const cFg = hslToSignedRgb(altHue, 0.8, 0.42 + rng() * 0.22);
+
+        const offset = k * FULL_DIM;
+        for (let y = 0; y < FINAL_SIZE; y++) {
+          for (let x = 0; x < FINAL_SIZE; x++) {
+            let mixFg = 0;
+            if (mode === 0) {
+              const dx = x - cx;
+              const dy = y - cy;
+              mixFg = Math.sqrt(dx * dx + dy * dy) <= radius ? 1 : 0;
+            } else if (mode === 1) {
+              mixFg = y >= horizon ? 1 : 0;
+            } else {
+              mixFg = ((Math.floor(x / 8) + Math.floor(y / 8) + k) % 2) === 0 ? 1 : 0;
+            }
+
+            const idx = offset + (y * FINAL_SIZE + x) * 3;
+            exemplars128[idx] = cBg[0] * (1 - mixFg) + cFg[0] * mixFg;
+            exemplars128[idx + 1] = cBg[1] * (1 - mixFg) + cFg[1] * mixFg;
+            exemplars128[idx + 2] = cBg[2] * (1 - mixFg) + cFg[2] * mixFg;
+          }
+        }
+      }
+      renderReferenceShowcase(Math.floor(Math.random() * exemplarCount));
+      log("Pripraveno " + exemplarCount + " exemplaru pro 4 GANy i referencni showcase.");
+    }
+
+    async function loadFromFileList128(fileList) {
+      const all = Array.from(fileList || []).filter((f) =>
+        f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)
+      );
+      if (!all.length) {
+        log("Ve vyberu nebyly nalezeny zadne obrazky.");
+        return;
+      }
+      const sliceFiles = all.slice(0, MAX_EXEMPLARS);
+      log("Nacitam " + sliceFiles.length + " obrazku...");
+
+      let loaded = 0;
+      for (let i = 0; i < sliceFiles.length; i++) {
+        try {
+          const bmp = await createImageBitmap(sliceFiles[i]);
+          work128Ctx.clearRect(0, 0, FINAL_SIZE, FINAL_SIZE);
+          work128Ctx.drawImage(bmp, 0, 0, FINAL_SIZE, FINAL_SIZE);
+          if (typeof bmp.close === "function") bmp.close();
+
+          const px = work128Ctx.getImageData(0, 0, FINAL_SIZE, FINAL_SIZE).data;
+          const offset = loaded * FULL_DIM;
+          for (let k = 0, p = 0; k < FULL_DIM; k += 3, p += 4) {
+            exemplars128[offset + k] = px[p] / 127.5 - 1.0;
+            exemplars128[offset + k + 1] = px[p + 1] / 127.5 - 1.0;
+            exemplars128[offset + k + 2] = px[p + 2] / 127.5 - 1.0;
+          }
+          loaded += 1;
+          if (loaded % 25 === 0 || loaded === sliceFiles.length) {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        } catch (err) {
+          log("Preskocen '" + sliceFiles[i].name + "': " + err.message);
+        }
+      }
+
+      if (loaded > 0) {
+        exemplarCount = loaded;
+        renderReferenceShowcase(Math.floor(Math.random() * exemplarCount));
+        log("Nacteno " + exemplarCount + " exemplaru.");
+      }
+    }
+
+    folderInput.addEventListener("change", (e) => loadFromFileList128(e.target.files));
+    filesInput.addEventListener("change", (e) => loadFromFileList128(e.target.files));
+
+    function createResolutionGan(size, seedOffset, canvasId, lossId, infoId) {
+      const outDim = size * size * 3;
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const lossEl = document.getElementById(lossId);
+      const infoEl = document.getElementById(infoId);
+
+      let w1, b1, w2, b2, m1, v1, m2, v2;
+      const gradH = new Float32Array(H_DIM);
+      const g2 = new Float32Array(H_DIM * outDim);
+      const g1 = new Float32Array(Z_DIM * H_DIM);
+      const targetBuf = new Float32Array(outDim);
+      const zBuf = new Float32Array(Z_DIM);
+
+      let steps = 0;
+      let lastLoss = null;
+
+      function reset() {
+        const rng = makeRng(1000 + seedOffset);
+        const s1 = 1.0 / Math.sqrt(Z_DIM);
+        const s2 = 1.0 / Math.sqrt(H_DIM);
+
+        w1 = new Float32Array(Z_DIM * H_DIM);
+        for (let i = 0; i < w1.length; i++) w1[i] = (rng() * 2 - 1) * s1;
+        b1 = new Float32Array(H_DIM);
+
+        w2 = new Float32Array(H_DIM * outDim);
+        for (let i = 0; i < w2.length; i++) w2[i] = (rng() * 2 - 1) * s2;
+        b2 = new Float32Array(outDim);
+
+        m1 = new Float32Array(w1.length); v1 = new Float32Array(w1.length);
+        m2 = new Float32Array(w2.length); v2 = new Float32Array(w2.length);
+        steps = 0;
+        lastLoss = null;
+        lossEl.textContent = "MSE: -";
+        infoEl.textContent = "Kroku: 0";
+      }
+
+      function sampleTarget() {
+        const idxA = Math.floor(Math.random() * exemplarCount);
+        let idxB = Math.floor(Math.random() * exemplarCount);
+        if (exemplarCount > 1 && idxB === idxA) idxB = (idxA + 1) % exemplarCount;
+        const alpha = Math.random();
+
+        const offA = idxA * FULL_DIM;
+        const offB = idxB * FULL_DIM;
+        const scale = FINAL_SIZE / size;
+
+        for (let y = 0; y < size; y++) {
+          const sy = Math.min(FINAL_SIZE - 1, Math.floor((y + 0.5) * scale));
+          for (let x = 0; x < size; x++) {
+            const sx = Math.min(FINAL_SIZE - 1, Math.floor((x + 0.5) * scale));
+            const pA = offA + (sy * FINAL_SIZE + sx) * 3;
+            const pB = offB + (sy * FINAL_SIZE + sx) * 3;
+            const pOut = (y * size + x) * 3;
+            targetBuf[pOut] = alpha * exemplars128[pA] + (1 - alpha) * exemplars128[pB];
+            targetBuf[pOut + 1] = alpha * exemplars128[pA + 1] + (1 - alpha) * exemplars128[pB + 1];
+            targetBuf[pOut + 2] = alpha * exemplars128[pA + 2] + (1 - alpha) * exemplars128[pB + 2];
+          }
+        }
+      }
+
+      function decode(z) {
+        const h = new Float32Array(H_DIM);
+        for (let j = 0; j < H_DIM; j++) {
+          let sum = b1[j];
+          for (let i = 0; i < Z_DIM; i++) {
+            sum += z[i] * w1[i * H_DIM + j];
+          }
+          h[j] = Math.tanh(sum);
+        }
+
+        const out = new Float32Array(outDim);
+        for (let j = 0; j < H_DIM; j++) {
+          const hj = h[j];
+          const rowOff = j * outDim;
+          for (let o = 0; o < outDim; o++) {
+            out[o] += hj * w2[rowOff + o];
+          }
+        }
+        for (let o = 0; o < outDim; o++) {
+          out[o] = Math.tanh(out[o] + b2[o]);
+        }
+        return { h, out };
+      }
+
+      function step(lr) {
+        if (exemplarCount <= 0) return;
+        steps += 1;
+        sampleTarget();
+
+        for (let i = 0; i < Z_DIM; i++) {
+          const sVal = targetBuf[(i * 73) % outDim];
+          const u1 = Math.max(1e-6, Math.random());
+          const u2 = Math.random();
+          const jitter = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * 0.22;
+          zBuf[i] = sVal * 0.8 + jitter;
+        }
+
+        const { h, out } = decode(zBuf);
+        gradH.fill(0);
+        let mse = 0;
+        const scale = 2.0 / outDim;
+
+        for (let o = 0; o < outDim; o++) {
+          const diff = out[o] - targetBuf[o];
+          mse += diff * diff;
+          const dOut = scale * diff * (1.0 - out[o] * out[o]);
+          b2[o] -= lr * dOut;
+          for (let j = 0; j < H_DIM; j++) {
+            const idx = j * outDim + o;
+            gradH[j] += dOut * w2[idx];
+            g2[idx] = dOut * h[j];
+          }
+        }
+
+        for (let j = 0; j < H_DIM; j++) {
+          const dH = gradH[j] * (1.0 - h[j] * h[j]);
+          b1[j] -= lr * dH;
+          for (let i = 0; i < Z_DIM; i++) {
+            g1[i * H_DIM + j] = dH * zBuf[i];
+          }
+        }
+
+        const b1A = 0.9, b2A = 0.999;
+        const c1 = 1 / (1 - Math.pow(b1A, steps));
+        const c2 = 1 / (1 - Math.pow(b2A, steps));
+
+        const stepAdam = (w, m, v, g) => {
+          for (let i = 0; i < w.length; i++) {
+            const gi = Math.max(-2, Math.min(2, g[i]));
+            m[i] = b1A * m[i] + (1 - b1A) * gi;
+            v[i] = b2A * v[i] + (1 - b2A) * gi * gi;
+            const delta = lr * (m[i] * c1) / (Math.sqrt(v[i] * c2) + 1e-7);
+            w[i] = Math.max(-5, Math.min(5, w[i] - delta));
+          }
+        };
+
+        stepAdam(w1, m1, v1, g1);
+        stepAdam(w2, m2, v2, g2);
+
+        lastLoss = mse / outDim;
+        lossEl.textContent = "MSE: " + lastLoss.toFixed(4);
+        infoEl.textContent = "Kroku: " + steps;
+      }
+
+      function renderSample(temp) {
+        const z = new Float32Array(Z_DIM);
+        for (let i = 0; i < Z_DIM; i++) {
+          const u1 = Math.max(1e-6, Math.random());
+          const u2 = Math.random();
+          z[i] = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * temp;
+        }
+        const { out } = decode(z);
+
+        smallWork.width = size;
+        smallWork.height = size;
+        const img = smallWorkCtx.createImageData(size, size);
+        const d = img.data;
+        for (let i = 0, p = 0; i < outDim; i += 3, p += 4) {
+          d[p] = Math.max(0, Math.min(255, Math.round((out[i] + 1.0) * 127.5)));
+          d[p + 1] = Math.max(0, Math.min(255, Math.round((out[i + 1] + 1.0) * 127.5)));
+          d[p + 2] = Math.max(0, Math.min(255, Math.round((out[i + 2] + 1.0) * 127.5)));
+          d[p + 3] = 255;
+        }
+        smallWorkCtx.putImageData(img, 0, 0);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.clearRect(0, 0, FINAL_SIZE, FINAL_SIZE);
+        ctx.drawImage(smallWork, 0, 0, FINAL_SIZE, FINAL_SIZE);
+      }
+
+      return { size, canvas, reset, step, renderSample, getLoss: () => lastLoss };
+    }
+
+    const gans = [
+      createResolutionGan(16, 16, "c16", "loss16", "info16"),
+      createResolutionGan(32, 32, "c32", "loss32", "info32"),
+      createResolutionGan(64, 64, "c64", "loss64", "info64"),
+      createResolutionGan(128, 128, "c128", "loss128", "info128")
+    ];
+
+    function renderAllSamples() {
+      const temp = Number(tempRange.value);
+      for (const g of gans) g.renderSample(temp);
+    }
+
+    function stepAllOnce() {
+      const lr = Number(lrRange.value);
+      for (const g of gans) {
+        g.step(lr);
+      }
+      if (autoSampleChk.checked) {
+        pickRandomReference();
+        renderAllSamples();
+      }
+    }
+
+    pickRefBtn.addEventListener("click", pickRandomReference);
+    refreshSamplesBtn.addEventListener("click", () => {
+      renderAllSamples();
+      log("Vygenerovany nove samly u vsech 4 GANu.");
+    });
+
+    stepAllBtn.addEventListener("click", () => {
+      stepAllOnce();
+      if (!autoSampleChk.checked) renderAllSamples();
+      log("Proveden krok vsech 4 GANu (16, 32, 64, 128).");
+    });
+
+    runAllBtn.addEventListener("click", async () => {
+      runningSimultaneously = !runningSimultaneously;
+      runAllBtn.textContent = runningSimultaneously ? "Zastavit vsechny 4" : "Spustit vsechny 4";
+      runAllBtn.classList.toggle("active", runningSimultaneously);
+      log(runningSimultaneously ? "Spusten soucasny beh vsech 4 GANu." : "Pozastaven beh vsech 4 GANu.");
+
+      while (runningSimultaneously) {
+        for (const g of gans) {
+          g.step(Number(lrRange.value));
+        }
+        if (autoSampleChk.checked) {
+          pickRandomReference();
+          renderAllSamples();
+        }
+        await new Promise((r) => setTimeout(r, 35));
+      }
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      runningSimultaneously = false;
+      runAllBtn.textContent = "Spustit vsechny 4";
+      runAllBtn.classList.remove("active");
+      for (const g of gans) {
+        g.reset();
+        g.step(Number(lrRange.value));
+      }
+      pickRandomReference();
+      renderAllSamples();
+      log("Resetovany vsechny 4 GANy.");
+    });
+
+    synthBtn.addEventListener("click", () => {
+      build500Synthetic128();
+      renderAllSamples();
+    });
+
+    dl128Btn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "gan4_128x128.png";
+      link.href = document.getElementById("c128").toDataURL("image/png");
+      link.click();
+      log("Stazen vystup gan4_128x128.png.");
+    });
+
+    build500Synthetic128();
+    for (const g of gans) {
+      g.reset();
+      g.step(Number(lrRange.value));
+    }
+    renderAllSamples();
+    log("Pripraveny 4 soucasne GANy + nahodny referencni showcase.");
+  </script>
+</body>
+</html>
